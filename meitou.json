@@ -1,0 +1,8 @@
+{
+  "id": "RationPouch",
+  "version": "1.0.0",
+  "apiVersion": 2,
+  "assemblies": ["RationPouch.dll"],
+  "entry": "RationPouch.RationPouchMod",
+  "gameVersion": ">=0.33.0"
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MyGUI type="Layout" version="3.2.0">
+  <Widget type="Window" skin="Kenshi_WindowCX" position="420 220 260 220" layer="Overlapped" name="RationPouchWindow">
+    <Property key="Caption" value="Ration Pouch" />
+  </Widget>
+</MyGUI>
