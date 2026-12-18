@@ -28,7 +28,7 @@ public sealed class RationPouchMod : IMod
         {
             while (BeltContainerSystem.TryDequeueOpen(out string key))
             {
-                context.Interface.OpenContainer(key);
+                RationPouchWindow.RequestOpen(key);
             }
         });
     }

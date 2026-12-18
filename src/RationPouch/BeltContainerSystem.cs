@@ -31,7 +31,12 @@ internal sealed class BeltContainerSystem : ITickSystem, IContainerSource, IWorl
 
     public void Ready(World world, bool fromSave) => RefreshVisuals(world);
 
-    public void SlowWorld(World world) => RefreshVisuals(world);
+    public void SlowWorld(World world)
+    {
+        RefreshVisuals(world);
+        if (ActiveKey is { } key)
+            Container(world, key);
+    }
 
     private static void RefreshVisuals(World world)
     {
@@ -86,6 +91,15 @@ internal sealed class BeltContainerSystem : ITickSystem, IContainerSource, IWorl
             $"limited={bag.Limited}, hasBackpack={bag.Backpack is not null}"
         );
 
+        var items = bag.Items
+        .Select((item, idx) => new PouchItemSnapshot(
+            idx, item.Record, item.ShownName(), item.MaterialId, item.Quantity,
+            item.X, item.Y, item.Width, item.Height, item.UnitWeight, item.Quality,
+            item.ChargeFraction, item.ColourId, item.Rotated, bag.LimitOf(item)))
+        .ToArray();
+
+        _cachedView = new PouchSnapshot(key, bag.Width, bag.Height, "", items);
+
         return new Fixture
         {
             Id = key,
@@ -120,6 +134,35 @@ internal sealed class BeltContainerSystem : ITickSystem, IContainerSource, IWorl
         if (msg == _lastContainerLog) return;
         _lastContainerLog = msg;
         Console.WriteLine($"mod       RationPouch: {msg}");
+    }
+
+    public sealed record PouchItemSnapshot(
+    int Index, string Record, string Name, string Material, int Quantity,
+    int X, int Y, int Width, int Height, float Weight, float Quality,
+    float? Charge, string Colour, bool Rotated, int MaxStack);
+
+    public sealed record PouchSnapshot(
+        string Key, int Width, int Height, string OwnerFaction,
+        IReadOnlyList<PouchItemSnapshot> Items);
+
+    private static volatile PouchSnapshot? _cachedView;
+    public static PouchSnapshot? CachedView => _cachedView;
+
+    public static void RefreshSnapshot(World world, string key)
+    {
+        if (!TryParseKey(key, out var id)) return;
+        if (!world.Characters.TryResolveNext(id, out int slot)) return;
+        if (world.Characters.Cold(slot)?.Inventory is not { } own) return;
+        if (BeltBagHelper.FindBeltBag(own) is not { } bag) return;
+
+        var items = bag.Items
+        .Select((item, idx) => new PouchItemSnapshot(
+            idx, item.Record, item.ShownName(), item.MaterialId, item.Quantity,
+            item.X, item.Y, item.Width, item.Height, item.UnitWeight, item.Quality,
+            item.ChargeFraction, item.ColourId, item.Rotated, bag.LimitOf(item)))
+        .ToArray();
+
+        _cachedView = new PouchSnapshot(key, bag.Width, bag.Height, "", items);
     }
     
 }
