@@ -55,7 +55,9 @@ internal static class FeedSystemSlowWorldPatch
         var state = table.Next;
         for (int i = 0; i < table.HighWater; i++)
         {
-            if (!state[i].Alive || table.Cold(i) is not { Medical: { Dead: false } med, Race: { IsRobot: false } race, Inventory: { } own } cold)
+            if (!state[i].Alive
+                || table.Cold(i) is not { Medical: { Dead: false } med, Race: { } race, Inventory: { } own } cold
+                || !FeedSystem.CanEat(world, race))
                 continue;
 
             if (cold.Mouth is not null) continue;
@@ -69,7 +71,7 @@ internal static class FeedSystemSlowWorldPatch
 
             var food = FeedSystem.Best(bag.Items, race, animal);
             if (food is not null)
-                FeedSystem.Eat(world, i, med, bag, food);
+                FeedSystem.Eat(world, i, med, bag, food, site: null);
         }
     }
 }
